@@ -3,6 +3,11 @@
 LOG_FILE="/var/log/disk-monitor.log"
 INTERVAL=30
 
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+RESET='\033[0m'
+
 while true; do
     TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
     USAGE=$(df -P / | awk 'NR==2 {gsub("%", "", $5); print $5}')
@@ -11,14 +16,14 @@ while true; do
         echo "[$TIMESTAMP] ERROR: Gagal membaca penggunaan disk" >> "$LOG_FILE"
     else
         if (( USAGE <= 65 )); then
-            STATUS="NORMAL"
+            STATUS="${GREEN}NORMAL${RESET}"
         elif (( USAGE <= 80 )); then
-            STATUS="WARNING"
+            STATUS="${YELLOW}WARNING${RESET}"
         else
-            STATUS="DANGER"
+            STATUS="${RED}DANGER${RESET}"
         fi
 
-        echo "[$TIMESTAMP] Mount=/ Usage=${USAGE}% Status=$STATUS" >> "$LOG_FILE"
+        echo -e "[$TIMESTAMP] Mount=/ Usage=${USAGE}% Status=$STATUS" >> "$LOG_FILE"
     fi
 
     sleep "$INTERVAL"
